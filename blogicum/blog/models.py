@@ -64,6 +64,13 @@ class Post(PublishedAndCreatedAt):
         help_text='Если установить дату и время в будущем — '
                   'можно делать отложенные публикации.'
     )
+    image = models.ImageField(
+        'Изображение',
+        upload_to='post_images',
+        blank=True,
+        null=True,
+        help_text='Изображение публикации.'
+    )
     author = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
@@ -109,3 +116,35 @@ class Post(PublishedAndCreatedAt):
 
     def __str__(self) -> str:
         return self.title[:STR_LENGTH]
+
+    @property
+    def comment_count(self) -> int:
+        return self.comments.count()
+
+
+class Comment(models.Model):
+    post = models.ForeignKey(
+        Post,
+        verbose_name='Публикация',
+        on_delete=models.CASCADE,
+        related_name='comments',
+    )
+    author = models.ForeignKey(
+        User,
+        verbose_name='Автор комментария',
+        on_delete=models.CASCADE,
+        related_name='comments',
+    )
+    text = models.TextField('Текст комментария')
+    created_at = models.DateTimeField(
+        'Дата и время создания комментария',
+        auto_now_add=True
+    )
+
+    class Meta:
+        verbose_name = 'комментарий'
+        verbose_name_plural = 'Комментарии'
+        ordering = ('created_at', )
+
+    def __str__(self) -> str:
+        return self.text[:STR_LENGTH]

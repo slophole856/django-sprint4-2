@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.models import Group
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
-from .models import Category, Location, Post, User
+from .models import Category, Comment, Location, Post, User
 
 admin.site.unregister(User)
 
@@ -46,6 +46,14 @@ class PostAdmin(admin.ModelAdmin):
     list_editable = ('category', 'is_published', 'location')
     list_filter = ('created_at', )
     empty_value_display = '-пусто-'
+
+
+@admin.register(Comment)
+class CommentAdmin(admin.ModelAdmin):
+    search_fields = ('text', )
+    list_display = ('id', 'author', 'post', 'created_at')
+    list_display_links = ('id', )
+    list_filter = ('created_at', )
 
 
 @admin.register(Category)
